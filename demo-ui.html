@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Architecture Advisor | Cloud Console</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&family=Roboto:wght@300;400;500;700&family=Roboto+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root {
+            /* Google Cloud Colors */
+            --gc-blue: #1a73e8;
+            --gc-blue-dark: #1967d2;
+            --gc-blue-light: #e8f0fe;
+            --gc-red: #ea4335;
+            --gc-yellow: #fbbc04;
+            --gc-green: #34a853;
+            --gc-cyan: #00bcd4;
+            --gc-purple: #673ab7;
+            --gc-orange: #ff9800;
+            
+            /* Neutrals */
+            --gc-bg: #ffffff;
+            --gc-surface: #f8f9fa;
+            --gc-border: #dadce0;
+            --gc-text-primary: #202124;
+            --gc-text-secondary: #5f6368;
+            --gc-text-disabled: #80868b;
+            
+            /* Header */
+            --gc-header-bg: #1a73e8;
+            --gc-nav-bg: #ffffff;
+            
+            --radius-sm: 4px;
+            --radius-md: 8px;
+            --radius-lg: 12px;
+            --shadow-1: 0 1px 2px 0 rgba(60,64,67,0.3), 0 1px 3px 1px rgba(60,64,67,0.15);
+            --shadow-2: 0 1px 3px 0 rgba(60,64,67,0.3), 0 4px 8px 3px rgba(60,64,67,0.15);
+            --shadow-3: 0 4px 8px 3px rgba(60,64,67,0.15), 0 1px 3px rgba(60,64,67,0.3);
+            --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--gc-surface);
+            color: var(--gc-text-primary);
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        /* Google Cloud Header */
+        .gc-header {
+            background: var(--gc-nav-bg);
+            border-bottom: 1px solid var(--gc-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .gc-header-top {
+            background: var(--gc-header-bg);
+            padding: 8px 24px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .gc-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            text-decoration: none;
+        }
+
+        .gc-logo-icon {
+            display: flex;
+            gap: 2px;
+        }
+
+        .gc-logo-icon span {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .gc-logo-icon span:nth-child(1) { background: var(--gc-red); }
+        .gc-logo-icon span:nth-child(2) { background: var(--gc-yellow); }
+        .gc-logo-icon span:nth-child(3) { background: var(--gc-green); }
+        .gc-logo-icon span:nth-child(4) { background: var(--gc-blue-light); }
+
+        .gc-logo-text {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 18px;
+            font-weight: 500;
+            letter-spacing: -0.5px;
+        }
+
+        .gc-header-nav {
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            height: 48px;
+        }
+
+        .gc-breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            color: var(--gc-text-secondary);
+        }
+
+        .gc-breadcrumb a {
+            color: var(--gc-blue);
+            text-decoration: none;
+        }
+
+        .gc-breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .gc-mode-toggle {
+            margin-left: auto;
+            display: flex;
+            background: var(--gc-surface);
+            border-radius: 20px;
+            padding: 4px;
+            border: 1px solid var(--gc-border);
+        }
+
+        .gc-mode-btn {
+            padding: 8px 20px;
+            border: none;
+            background: transparent;
+            color: var(--gc-text-secondary);
+            font-family: 'Google Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border-radius: 16px;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gc-mode-btn:hover {
+            background: rgba(26, 115, 232, 0.08);
+            color: var(--gc-blue);
+        }
+
+        .gc-mode-btn.active {
+            background: var(--gc-blue);
+            color: white;
+        }
+
+        .gc-mode-btn .material-icons {
+            font-size: 18px;
+        }
+
+        /* Main Layout */
+        .gc-main {
+            max-width: 1600px;
+            margin: 0 auto;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 400px 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1200px) {
+            .gc-main {
+                grid-template-columns: 1fr;
+                padding: 16px;
+            }
+        }
+
+        /* Cards */
+        .gc-card {
+            background: var(--gc-bg);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--gc-border);
+            overflow: hidden;
+        }
+
+        .gc-card-header {
+            padding: 16px 24px;
+            border-bottom: 1px solid var(--gc-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .gc-card-header .material-icons {
+            color: var(--gc-blue);
+            font-size: 24px;
+        }
+
+        .gc-card-header h2 {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--gc-text-primary);
+        }
+
+        .gc-card-body {
+            padding: 24px;
+        }
+
+        /* Form Elements */
+        .gc-form-group {
+            margin-bottom: 24px;
+        }
+
+        .gc-label {
+            display: block;
+            font-size: 12px;
+            font-weight: 500;
+            color: var(--gc-text-secondary);
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .gc-textarea {
+            width: 100%;
+            min-height: 120px;
+            padding: 12px 16px;
+            background: var(--gc-bg);
+            border: 1px solid var(--gc-border);
+            border-radius: var(--radius-sm);
+            color: var(--gc-text-primary);
+            font-family: 'Roboto', sans-serif;
+            font-size: 14px;
+            resize: vertical;
+            transition: var(--transition);
+        }
+
+        .gc-textarea:focus {
+            outline: none;
+            border-color: var(--gc-blue);
+            box-shadow: 0 0 0 2px var(--gc-blue-light);
+        }
+
+        .gc-textarea::placeholder {
+            color: var(--gc-text-disabled);
+        }
+
+        .gc-select {
+            width: 100%;
+            padding: 12px 16px;
+            background: var(--gc-bg);
+            border: 1px solid var(--gc-border);
+            border-radius: var(--radius-sm);
+            color: var(--gc-text-primary);
+            font-family: 'Roboto', sans-serif;
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            appearance: none;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='%235f6368' viewBox='0 0 24 24'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 24px;
+        }
+
+        .gc-select:focus {
+            outline: none;
+            border-color: var(--gc-blue);
+            box-shadow: 0 0 0 2px var(--gc-blue-light);
+        }
+
+        /* Google Cloud Buttons */
+        .gc-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 24px;
+            border-radius: var(--radius-sm);
+            font-family: 'Google Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            border: none;
+            width: 100%;
+        }
+
+        .gc-btn-primary {
+            background: var(--gc-blue);
+            color: white;
+        }
+
+        .gc-btn-primary:hover:not(:disabled) {
+            background: var(--gc-blue-dark);
+            box-shadow: var(--shadow-1);
+        }
+
+        .gc-btn-primary:active {
+            background: #185abc;
+        }
+
+        .gc-btn-secondary {
+            background: white;
+            color: var(--gc-blue);
+            border: 1px solid var(--gc-border);
+        }
+
+        .gc-btn-secondary:hover:not(:disabled) {
+            background: var(--gc-blue-light);
+            border-color: var(--gc-blue);
+        }
+
+        .gc-btn:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+        }
+
+        .gc-btn .material-icons {
+            font-size: 18px;
+        }
+
+        /* Step List */
+        .gc-steps {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .gc-step {
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            padding: 16px;
+            background: var(--gc-bg);
+            border: 1px solid var(--gc-border);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .gc-step:hover:not(:disabled) {
+            border-color: var(--gc-blue);
+            background: var(--gc-blue-light);
+        }
+
+        .gc-step:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .gc-step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--gc-surface);
+            border: 2px solid var(--gc-border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Google Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--gc-text-secondary);
+            flex-shrink: 0;
+            transition: var(--transition);
+        }
+
+        .gc-step-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .gc-step-title {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--gc-text-primary);
+            margin-bottom: 4px;
+        }
+
+        .gc-step-desc {
+            font-size: 12px;
+            color: var(--gc-text-secondary);
+        }
+
+        .gc-step.running {
+            border-color: var(--gc-yellow);
+            background: #fef7e0;
+        }
+
+        .gc-step.running .gc-step-number {
+            background: var(--gc-yellow);
+            border-color: var(--gc-yellow);
+            color: var(--gc-text-primary);
+            animation: pulse 1.5s infinite;
+        }
+
+        .gc-step.completed {
+            border-color: var(--gc-green);
+            background: #e6f4ea;
+        }
+
+        .gc-step.completed .gc-step-number {
+            background: var(--gc-green);
+            border-color: var(--gc-green);
+            color: white;
+        }
+
+        .gc-step.completed .gc-step-number::after {
+            content: '✓';
+            font-size: 16px;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        /* Tabs */
+        .gc-tabs {
+            display: flex;
+            border-bottom: 1px solid var(--gc-border);
+            overflow-x: auto;
+            scrollbar-width: none;
+        }
+
+        .gc-tabs::-webkit-scrollbar { display: none; }
+
+        .gc-tab {
+            padding: 16px 24px;
+            background: transparent;
+            border: none;
+            color: var(--gc-text-secondary);
+            font-family: 'Google Sans', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            white-space: nowrap;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gc-tab:hover {
+            color: var(--gc-blue);
+            background: var(--gc-blue-light);
+        }
+
+        .gc-tab.active {
+            color: var(--gc-blue);
+        }
+
+        .gc-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--gc-blue);
+        }
+
+        .gc-tab .material-icons {
+            font-size: 20px;
+        }
+
+        .gc-badge {
+            background: var(--gc-blue);
+            color: white;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-weight: 500;
+            min-width: 20px;
+            text-align: center;
+        }
+
+        /* Tab Content */
+        .gc-tab-content {
+            padding: 24px;
+            display: none;
+            animation: fadeIn 0.3s ease;
+            min-height: 400px;
+        }
+
+        .gc-tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Tool Call Cards */
+        .gc-tool-call {
+            background: var(--gc-bg);
+            border: 1px solid var(--gc-border);
+            border-radius: var(--radius-md);
+            margin-bottom: 16px;
+            overflow: hidden;
+        }
+
+        .gc-tool-header {
+            padding: 16px 20px;
+            background: var(--gc-surface);
+            border-bottom: 1px solid var(--gc-border);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .gc-tool-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .gc-tool-icon.analyze { background: #e8f0fe; color: var(--gc-blue); }
+        .gc-tool-icon.serverless { background: #e6f4ea; color: var(--gc-green); }
+        .gc-tool-icon.microservices { background: #fce8e6; color: var(--gc-red); }
+        .gc-tool-icon.compare { background: #fef7e0; color: #f9ab00; }
+        .gc-tool-icon.summary { background: #f3e8fd; color: var(--gc-purple); }
+
+        .gc-tool-icon .material-icons { font-size: 24px; }
+
+        .gc-tool-name {
+            font-family: 'Roboto Mono', monospace;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--gc-text-primary);
+        }
+
+        .gc-tool-duration {
+            margin-left: auto;
+            font-size: 12px;
+            color: var(--gc-green);
+            background: #e6f4ea;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .gc-tool-body { padding: 20px; }
+
+        .gc-tool-section { margin-bottom: 16px; }
+        .gc-tool-section:last-child { margin-bottom: 0; }
+
+        .gc-tool-section-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--gc-text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .gc-code {
+            background: var(--gc-surface);
+            border: 1px solid var(--gc-border);
+            border-radius: var(--radius-sm);
+            padding: 16px;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 12px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+            word-break: break-word;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .gc-code.input { color: var(--gc-blue); }
+        .gc-code.output { color: var(--gc-green); }
+
+        /* Diagram */
+        .gc-diagram-container {
+            position: relative;
+        }
+
+        .gc-diagram-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 16px;
+            padding: 8px 12px;
+            background: var(--gc-surface);
+            border: 1px solid var(--gc-border);
+            border-radius: var(--radius-md);
+            width: fit-content;
+        }
+
+        .gc-zoom-btn {
+            width: 36px;
+            height: 36px;
+            border: 1px solid var(--gc-border);
+            background: var(--gc-bg);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--gc-text-secondary);
+            transition: var(--transition);
+        }
+
+        .gc-zoom-btn:hover {
+            background: var(--gc-blue-light);
+            border-color: var(--gc-blue);
+            color: var(--gc-blue);
+        }
+
+        .gc-zoom-btn:active {
+            transform: scale(0.95);
+        }
+
+        .gc-zoom-btn .material-icons {
+            font-size: 20px;
+        }
+
+        .gc-zoom-level {
+            min-width: 60px;
+            text-align: center;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--gc-text-primary);
+            padding: 0 8px;
+        }
+
+        .gc-zoom-divider {
+            width: 1px;
+            height: 24px;
+            background: var(--gc-border);
+            margin: 0 4px;
+        }
+
+        .gc-diagram-wrapper {
+            background: white;
+            border: 1px solid var(--gc-border);
+            border-radius: var(--radius-md);
+            padding: 32px;
+            margin-top: 16px;
+            overflow: auto;
+            max-height: 600px;
+            position: relative;
+        }
+
+        .gc-diagram-inner {
+            transform-origin: top left;
+            transition: transform 0.2s ease;
+            display: inline-block;
+            min-width: 100%;
+        }
+
+        .gc-diagram-title {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--gc-text-primary);
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .gc-diagram-title .material-icons {
+            font-size: 28px;
+        }
+
+        .gc-code-toggle {
+            background: var(--gc-surface);
+            border: 1px solid var(--gc-border);
+            border-radius: var(--radius-sm);
+            margin-top: 16px;
+        }
+
+        .gc-code-toggle summary {
+            padding: 12px 16px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--gc-blue);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gc-code-toggle pre {
+            padding: 16px;
+            background: var(--gc-bg);
+            font-family: 'Roboto Mono', monospace;
+            font-size: 11px;
+            color: var(--gc-text-secondary);
+            overflow-x: auto;
+            margin: 0;
+            border-top: 1px solid var(--gc-border);
+        }
+
+        /* Comparison */
+        .gc-comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .gc-comparison-grid { grid-template-columns: 1fr; }
+        }
+
+        .gc-arch-card {
+            background: var(--gc-bg);
+            border: 1px solid var(--gc-border);
+            border-radius: var(--radius-md);
+            padding: 24px;
+            transition: var(--transition);
+        }
+
+        .gc-arch-card:hover {
+            box-shadow: var(--shadow-2);
+        }
+
+        .gc-arch-card.serverless {
+            border-left: 4px solid var(--gc-green);
+        }
+
+        .gc-arch-card.microservices {
+            border-left: 4px solid var(--gc-red);
+        }
+
+        .gc-arch-card h3 {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gc-arch-card.serverless h3 { color: var(--gc-green); }
+        .gc-arch-card.microservices h3 { color: var(--gc-red); }
+
+        .gc-arch-card h3 .material-icons { font-size: 24px; }
+
+        .gc-stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--gc-border);
+        }
+
+        .gc-stat-row:last-of-type { border-bottom: none; }
+
+        .gc-stat-label {
+            color: var(--gc-text-secondary);
+            font-size: 13px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .gc-stat-label .material-icons {
+            font-size: 18px;
+            color: var(--gc-text-disabled);
+        }
+
+        .gc-stat-value {
+            font-family: 'Google Sans', sans-serif;
+            font-weight: 500;
+            color: var(--gc-text-primary);
+            font-size: 14px;
+        }
+
+        .gc-pros {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid var(--gc-border);
+        }
+
+        .gc-pros h4 {
+            font-size: 12px;
+            color: var(--gc-text-secondary);
+            margin-bottom: 12px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .gc-pros ul { list-style: none; }
+
+        .gc-pros li {
+            font-size: 13px;
+            padding: 6px 0;
+            color: var(--gc-text-secondary);
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+        }
+
+        .gc-pros li .material-icons {
+            font-size: 16px;
+            color: var(--gc-green);
+        }
+
+        .gc-recommendation {
+            background: var(--gc-blue-light);
+            border: 1px solid var(--gc-blue);
+            border-radius: var(--radius-md);
+            padding: 24px;
+        }
+
+        .gc-recommendation.microservices-rec {
+            background: linear-gradient(135deg, #e8f5e9 0%, #e8f0fe 100%);
+            border-color: var(--gc-green);
+        }
+
+        .gc-recommendation.microservices-rec h3 {
+            color: var(--gc-green);
+        }
+
+        .gc-recommendation.serverless-rec {
+            background: linear-gradient(135deg, #e8f0fe 0%, #fff3e0 100%);
+            border-color: var(--gc-blue);
+        }
+
+        .gc-recommendation h3 {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 18px;
+            color: var(--gc-blue);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .gc-recommendation h3 .material-icons {
+            font-size: 24px;
+        }
+
+        .gc-recommendation p {
+            color: var(--gc-text-secondary);
+            line-height: 1.7;
+            font-size: 14px;
+        }
+
+        /* Status Bar */
+        .gc-status-bar {
+            background: var(--gc-surface);
+            border-bottom: 1px solid var(--gc-border);
+            padding: 12px 24px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+        }
+
+        .gc-status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gc-text-disabled);
+        }
+
+        .gc-status-dot.ready { background: var(--gc-green); }
+        .gc-status-dot.running { background: var(--gc-yellow); animation: blink 1s infinite; }
+        .gc-status-dot.error { background: var(--gc-red); }
+
+        @keyframes blink {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Empty State */
+        .gc-empty {
+            text-align: center;
+            padding: 80px 40px;
+            color: var(--gc-text-secondary);
+        }
+
+        .gc-empty .material-icons {
+            font-size: 64px;
+            color: var(--gc-text-disabled);
+            margin-bottom: 16px;
+        }
+
+        .gc-empty h3 {
+            font-family: 'Google Sans', sans-serif;
+            font-size: 18px;
+            font-weight: 500;
+            color: var(--gc-text-primary);
+            margin-bottom: 8px;
+        }
+
+        .gc-empty p {
+            font-size: 14px;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .hidden { display: none !important; }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: var(--gc-surface); }
+        ::-webkit-scrollbar-thumb { background: var(--gc-border); border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--gc-text-disabled); }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+</head>
+<body>
+    <!-- Google Cloud Style Header -->
+    <header class="gc-header">
+        <div class="gc-header-top">
+            <a href="#" class="gc-logo">
+                <div class="gc-logo-icon">
+                    <span></span><span></span><span></span><span></span>
+                </div>
+                <span class="gc-logo-text">AI First Architecture Console</span>
+            </a>
+        </div>
+        <nav class="gc-header-nav">
+            <div class="gc-breadcrumb">
+                <a href="#">Console</a>
+                <!-- <span class="material-icons" style="font-size: 18px;">chevron_right</span>
+                <a href="#">AI Services</a> -->
+                <span class="material-icons" style="font-size: 18px;">chevron_right</span>
+                <span>Architecture Advisor</span>
+            </div>
+            <div class="gc-mode-toggle">
+                <button class="gc-mode-btn active" onclick="setMode('demo')">
+                    <span class="material-icons">play_circle</span>
+                    Demo Mode
+                </button>
+                <button class="gc-mode-btn" onclick="setMode('fast')">
+                    <span class="material-icons">bolt</span>
+                    Fast Mode
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Main Content -->
+    <main class="gc-main">
+        <!-- Left Panel - Configuration -->
+        <div class="gc-card">
+            <div class="gc-card-header">
+                <span class="material-icons">settings</span>
+                <h2>Configuration</h2>
+            </div>
+            <div class="gc-card-body">
+                <div class="gc-form-group">
+                    <label class="gc-label">Application Description</label>
+                    <textarea 
+                        class="gc-textarea" 
+                        id="prompt" 
+                        placeholder="Describe your application requirements..."
+                    >A ride-sharing app like Uber for 100k users with real-time tracking and payments</textarea>
+                </div>
+
+                <!-- Demo Mode Controls -->
+                <div id="demoControls">
+                    <div class="gc-form-group">
+                        <label class="gc-label">Step-by-Step Execution</label>
+                        <div class="gc-steps">
+                            <button class="gc-step" id="step1" onclick="runStep(1)">
+                                <div class="gc-step-number">1</div>
+                                <div class="gc-step-content">
+                                    <div class="gc-step-title">analyzeRequirementsTool</div>
+                                    <div class="gc-step-desc">Extract domain, scale, and features</div>
+                                </div>
+                            </button>
+                            <button class="gc-step" id="step2" onclick="runStep(2)" disabled>
+                                <div class="gc-step-number">2</div>
+                                <div class="gc-step-content">
+                                    <div class="gc-step-title">generateServerlessDiagramTool</div>
+                                    <div class="gc-step-desc">Create serverless architecture diagram</div>
+                                </div>
+                            </button>
+                            <button class="gc-step" id="step3" onclick="runStep(3)" disabled>
+                                <div class="gc-step-number">3</div>
+                                <div class="gc-step-content">
+                                    <div class="gc-step-title">generateMicroservicesDiagramTool</div>
+                                    <div class="gc-step-desc">Create microservices architecture diagram</div>
+                                </div>
+                            </button>
+                            <button class="gc-step" id="step4" onclick="runStep(4)" disabled>
+                                <div class="gc-step-number">4</div>
+                                <div class="gc-step-content">
+                                    <div class="gc-step-title">compareArchitecturesTool</div>
+                                    <div class="gc-step-desc">Compare and recommend best option</div>
+                                </div>
+                            </button>
+                            <button class="gc-step" id="step5" onclick="runStep(5)" disabled>
+                                <div class="gc-step-number">5</div>
+                                <div class="gc-step-content">
+                                    <div class="gc-step-title">generateSummaryTool</div>
+                                    <div class="gc-step-desc">Generate executive summary</div>
+                                </div>
+                            </button>
+                        </div>
+                    </div>
+                    <button class="gc-btn gc-btn-primary" onclick="runAllSteps()">
+                        <span class="material-icons">play_arrow</span>
+                        Run All Steps
+                    </button>
+                </div>
+
+                <!-- Fast Mode Controls -->
+                <div id="fastControls" class="hidden">
+                    <div class="gc-form-group">
+                        <label class="gc-label">Select Agent</label>
+                        <select class="gc-select" id="agentSelect">
+                            <option value="architecture-agent-local">Local Agent (Single Mega-Tool)</option>
+                            <option value="architecture-agent-demo">Demo Agent (5 Separate Tools)</option>
+                            <option value="architecture-agent-cloud">Cloud Agent (Google Gemini)</option>
+                        </select>
+                    </div>
+                    <button class="gc-btn gc-btn-primary" onclick="runFastMode()">
+                        <span class="material-icons">bolt</span>
+                        Analyze Architecture
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Panel - Results -->
+        <div class="gc-card">
+            <div class="gc-card-header">
+                <span class="material-icons">analytics</span>
+                <h2>Analysis Results</h2>
+            </div>
+            
+            <div class="gc-status-bar">
+                <div class="gc-status-dot ready" id="statusDot"></div>
+                <span id="statusText">Ready to start analysis</span>
+            </div>
+
+            <div class="gc-tabs">
+                <button class="gc-tab active" onclick="showTab('tools')">
+                    <span class="material-icons">build</span>
+                    Tools Called
+                    <span class="gc-badge" id="toolsBadge">0</span>
+                </button>
+                <button class="gc-tab" onclick="showTab('serverless')">
+                    <span class="material-icons">cloud</span>
+                    Serverless
+                </button>
+                <button class="gc-tab" onclick="showTab('microservices')">
+                    <span class="material-icons">hub</span>
+                    Microservices
+                </button>
+                <button class="gc-tab" onclick="showTab('comparison')">
+                    <span class="material-icons">compare_arrows</span>
+                    Comparison
+                </button>
+                <button class="gc-tab" onclick="showTab('raw')">
+                    <span class="material-icons">data_object</span>
+                    Raw JSON
+                </button>
+            </div>
+
+            <div id="toolsTab" class="gc-tab-content active">
+                <div class="gc-empty">
+                    <span class="material-icons">build_circle</span>
+                    <h3>No tools executed yet</h3>
+                    <p>Click a step button or "Run All Steps" to execute tools and see their inputs and outputs</p>
+                </div>
+            </div>
+
+            <div id="serverlessTab" class="gc-tab-content">
+                <div class="gc-empty">
+                    <span class="material-icons">cloud_queue</span>
+                    <h3>Serverless diagram pending</h3>
+                    <p>Run Step 2 to generate the serverless architecture diagram</p>
+                </div>
+            </div>
+
+            <div id="microservicesTab" class="gc-tab-content">
+                <div class="gc-empty">
+                    <span class="material-icons">hub</span>
+                    <h3>Microservices diagram pending</h3>
+                    <p>Run Step 3 to generate the microservices architecture diagram</p>
+                </div>
+            </div>
+
+            <div id="comparisonTab" class="gc-tab-content">
+                <div class="gc-empty">
+                    <span class="material-icons">compare</span>
+                    <h3>Comparison pending</h3>
+                    <p>Run Step 4 to compare architectures and get a recommendation</p>
+                </div>
+            </div>
+
+            <div id="rawTab" class="gc-tab-content">
+                <div class="gc-code" style="max-height: 600px;">{}</div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Initialize Mermaid with Google Cloud colors
+        mermaid.initialize({ 
+            startOnLoad: false, 
+            theme: 'base',
+            themeVariables: {
+                primaryColor: '#e8f0fe',
+                primaryTextColor: '#1a73e8',
+                primaryBorderColor: '#1a73e8',
+                secondaryColor: '#e6f4ea',
+                secondaryTextColor: '#1e8e3e',
+                secondaryBorderColor: '#34a853',
+                tertiaryColor: '#fef7e0',
+                tertiaryTextColor: '#202124',
+                tertiaryBorderColor: '#fbbc04',
+                lineColor: '#5f6368',
+                textColor: '#202124',
+                mainBkg: '#ffffff',
+                nodeBorder: '#1a73e8',
+                clusterBkg: '#f8f9fa',
+                clusterBorder: '#dadce0',
+                titleColor: '#202124',
+                edgeLabelBackground: '#ffffff',
+                nodeTextColor: '#202124',
+                fontFamily: 'Roboto, sans-serif'
+            },
+            flowchart: {
+                curve: 'basis',
+                padding: 16,
+                nodeSpacing: 50,
+                rankSpacing: 50,
+                htmlLabels: true,
+                useMaxWidth: true
+            }
+        });
+        
+        let mode = 'demo';
+        let stepData = {};
+        let allToolCalls = [];
+        
+        function setMode(m) {
+            mode = m;
+            document.querySelectorAll('.gc-mode-btn').forEach(b => b.classList.remove('active'));
+            event.target.closest('.gc-mode-btn').classList.add('active');
+            document.getElementById('demoControls').classList.toggle('hidden', m !== 'demo');
+            document.getElementById('fastControls').classList.toggle('hidden', m !== 'fast');
+        }
+        
+        function showTab(tab) {
+            document.querySelectorAll('.gc-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.gc-tab-content').forEach(c => c.classList.remove('active'));
+            event.target.closest('.gc-tab').classList.add('active');
+            document.getElementById(tab + 'Tab').classList.add('active');
+        }
+        
+        function setStatus(msg, state = 'ready') {
+            document.getElementById('statusText').textContent = msg;
+            const dot = document.getElementById('statusDot');
+            dot.className = 'gc-status-dot ' + state;
+        }
+        
+        function setStepState(stepNum, state) {
+            const btn = document.getElementById('step' + stepNum);
+            btn.classList.remove('completed', 'running');
+            if (state) btn.classList.add(state);
+        }
+        
+        function getToolIcon(toolName) {
+            if (toolName.includes('analyze')) return { icon: 'search', class: 'analyze' };
+            if (toolName.includes('Serverless')) return { icon: 'cloud', class: 'serverless' };
+            if (toolName.includes('Microservices')) return { icon: 'hub', class: 'microservices' };
+            if (toolName.includes('compare')) return { icon: 'compare_arrows', class: 'compare' };
+            if (toolName.includes('Summary') || toolName.includes('complete')) return { icon: 'summarize', class: 'summary' };
+            return { icon: 'build', class: '' };
+        }
+        
+        function addToolCall(toolName, input, output, duration) {
+            const call = { toolName, input, output, duration, timestamp: new Date().toISOString() };
+            allToolCalls.push(call);
+            renderToolCalls();
+            document.getElementById('toolsBadge').textContent = allToolCalls.length;
+        }
+        
+        function renderToolCalls() {
+            const container = document.getElementById('toolsTab');
+            if (allToolCalls.length === 0) {
+                container.innerHTML = `
+                    <div class="gc-empty">
+                        <span class="material-icons">build_circle</span>
+                        <h3>No tools executed yet</h3>
+                        <p>Click a step button or "Run All Steps" to execute tools and see their inputs and outputs</p>
+                    </div>`;
+                return;
+            }
+            
+            let html = '';
+            for (const call of allToolCalls) {
+                const { icon, class: iconClass } = getToolIcon(call.toolName);
+                html += `
+                    <div class="gc-tool-call">
+                        <div class="gc-tool-header">
+                            <div class="gc-tool-icon ${iconClass}">
+                                <span class="material-icons">${icon}</span>
+                            </div>
+                            <span class="gc-tool-name">${call.toolName}</span>
+                            <span class="gc-tool-duration">
+                                <span class="material-icons" style="font-size: 14px;">timer</span>
+                                ${call.duration}ms
+                            </span>
+                        </div>
+                        <div class="gc-tool-body">
+                            <div class="gc-tool-section">
+                                <div class="gc-tool-section-label">
+                                    <span class="material-icons" style="font-size: 14px;">input</span>
+                                    Input Parameters
+                                </div>
+                                <div class="gc-code input">${JSON.stringify(call.input, null, 2)}</div>
+                            </div>
+                            <div class="gc-tool-section">
+                                <div class="gc-tool-section-label">
+                                    <span class="material-icons" style="font-size: 14px;">output</span>
+                                    Output Result
+                                </div>
+                                <div class="gc-code output">${formatOutput(call.output)}</div>
+                            </div>
+                        </div>
+                    </div>`;
+            }
+            container.innerHTML = html;
+        }
+        
+        function formatOutput(output) {
+            if (typeof output === 'string') return output;
+            const str = JSON.stringify(output, null, 2);
+            if (str.length > 2000) {
+                return str.substring(0, 2000) + '\n\n... (truncated)';
+            }
+            return str;
+        }
+        
+        async function callTool(toolName, input) {
+            const startTime = Date.now();
+            
+            const response = await fetch('http://localhost:4111/api/agents/architecture-agent-demo/generate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    messages: [{ 
+                        role: 'user', 
+                        content: `Call ${toolName} with: ${JSON.stringify(input)}` 
+                    }]
+                })
+            });
+            
+            const data = await response.json();
+            const duration = Date.now() - startTime;
+            
+            let result = null;
+            console.log('API Response for', toolName, ':', JSON.stringify(data, null, 2));
+            
+            if (data.steps) {
+                for (const step of data.steps) {
+                    if (step.toolResults) {
+                        for (const tr of step.toolResults) {
+                            // Match by exact name or partial match
+                            const calledTool = tr.payload?.toolName || '';
+                            if (calledTool === toolName || calledTool.includes(toolName.replace('Tool', ''))) {
+                                result = tr.payload.result;
+                                console.log('Found result for', toolName, ':', result);
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // If no result found in toolResults, try to extract from text response
+            if (!result && data.text) {
+                console.log('No tool result, checking text response');
+            }
+            
+            return { result, duration, raw: data };
+        }
+        
+        async function runStep(stepNum) {
+            const prompt = document.getElementById('prompt').value.trim();
+            if (!prompt) { alert('Please enter a requirement'); return; }
+            
+            setStepState(stepNum, 'running');
+            setStatus(`Running step ${stepNum}...`, 'running');
+            
+            try {
+                let input, result, duration;
+                let diagramCode; // Declare outside switch to avoid scoping issues
+                
+                switch(stepNum) {
+                    case 1:
+                        input = { requirement: prompt, expectedUsers: 100000 };
+                        ({ result, duration } = await callTool('analyzeRequirementsTool', input));
+                        stepData.analysis = result;
+                        addToolCall('analyzeRequirementsTool', input, result, duration);
+                        document.getElementById('step2').disabled = false;
+                        document.getElementById('step3').disabled = false;
+                        break;
+                        
+                    case 2:
+                        if (!stepData.analysis) { alert('Run Step 1 first'); return; }
+                        input = { domain: stepData.analysis.domain };
+                        ({ result, duration } = await callTool('generateServerlessDiagramTool', input));
+                        stepData.serverless = result;
+                        addToolCall('generateServerlessDiagramTool', input, result, duration);
+                        // Try multiple field names for diagram code
+                        diagramCode = result?.mermaidCode || result?.diagram || result?.serverlessDiagram;
+                        console.log('Serverless diagram code:', diagramCode);
+                        if (diagramCode) {
+                            renderDiagram('serverlessTab', diagramCode, 'Serverless Event-Driven Architecture', 'cloud');
+                        } else {
+                            console.warn('No serverless diagram found in result:', result);
+                        }
+                        break;
+                        
+                    case 3:
+                        if (!stepData.analysis) { alert('Run Step 1 first'); return; }
+                        input = { domain: stepData.analysis.domain };
+                        ({ result, duration } = await callTool('generateMicroservicesDiagramTool', input));
+                        stepData.microservices = result;
+                        addToolCall('generateMicroservicesDiagramTool', input, result, duration);
+                        document.getElementById('step4').disabled = false;
+                        // Try multiple field names for diagram code
+                        diagramCode = result?.mermaidCode || result?.diagram || result?.microservicesDiagram;
+                        console.log('Microservices diagram code:', diagramCode);
+                        if (diagramCode) {
+                            renderDiagram('microservicesTab', diagramCode, 'Microservices on Kubernetes', 'hub');
+                        } else {
+                            console.warn('No microservices diagram found in result:', result);
+                        }
+                        break;
+                        
+                    case 4:
+                        if (!stepData.analysis) { alert('Run Step 1 first'); return; }
+                        input = { domain: stepData.analysis.domain, userScale: stepData.analysis.userScale };
+                        ({ result, duration } = await callTool('compareArchitecturesTool', input));
+                        stepData.comparison = result;
+                        addToolCall('compareArchitecturesTool', input, result, duration);
+                        document.getElementById('step5').disabled = false;
+                        renderComparison(result);
+                        break;
+                        
+                    case 5:
+                        if (!stepData.comparison) { alert('Run Step 4 first'); return; }
+                        input = {
+                            requirement: prompt,
+                            domain: stepData.analysis.domain,
+                            userScale: stepData.analysis.userScale,
+                            recommendation: stepData.comparison.recommendation,
+                            reasoning: stepData.comparison.reasoning
+                        };
+                        ({ result, duration } = await callTool('generateSummaryTool', input));
+                        stepData.summary = result;
+                        addToolCall('generateSummaryTool', input, result, duration);
+                        break;
+                }
+                
+                setStepState(stepNum, 'completed');
+                setStatus(`Step ${stepNum} completed`, 'ready');
+                document.getElementById('rawTab').querySelector('.gc-code').textContent = JSON.stringify(stepData, null, 2);
+                
+            } catch (error) {
+                setStepState(stepNum, '');
+                setStatus(`Error: ${error.message}`, 'error');
+            }
+        }
+        
+        async function runAllSteps() {
+            allToolCalls = [];
+            stepData = {};
+            document.getElementById('toolsBadge').textContent = '0';
+            for (let i = 1; i <= 5; i++) {
+                setStepState(i, '');
+                document.getElementById('step' + i).disabled = i > 1;
+            }
+            renderToolCalls();
+            
+            for (let i = 1; i <= 5; i++) {
+                await runStep(i);
+                await new Promise(r => setTimeout(r, 400));
+            }
+            
+            setStatus('All steps completed successfully', 'ready');
+        }
+        
+        async function runFastMode() {
+            const agent = document.getElementById('agentSelect').value;
+            const prompt = document.getElementById('prompt').value.trim();
+            
+            if (!prompt) { alert('Please enter a requirement'); return; }
+            
+            setStatus('Running analysis...', 'running');
+            allToolCalls = [];
+            document.getElementById('toolsBadge').textContent = '0';
+            
+            try {
+                const startTime = Date.now();
+                const response = await fetch(`http://localhost:4111/api/agents/${agent}/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        messages: [{ role: 'user', content: prompt }]
+                    })
+                });
+                
+                const data = await response.json();
+                const duration = Date.now() - startTime;
+                
+                if (data.steps) {
+                    for (const step of data.steps) {
+                        if (step.toolCalls && step.toolResults) {
+                            for (let i = 0; i < step.toolCalls.length; i++) {
+                                const tc = step.toolCalls[i];
+                                const tr = step.toolResults[i];
+                                addToolCall(
+                                    tc.payload?.toolName || 'unknown',
+                                    tc.payload?.args || {},
+                                    tr?.payload?.result || {},
+                                    Math.round(duration / step.toolCalls.length)
+                                );
+                            }
+                        }
+                    }
+                }
+                
+                document.getElementById('rawTab').querySelector('.gc-code').textContent = JSON.stringify(data, null, 2);
+                setStatus(`Completed in ${duration}ms`, 'ready');
+                extractAndRenderDiagrams(data);
+                
+            } catch (error) {
+                setStatus(`Error: ${error.message}`, 'error');
+            }
+        }
+        
+        function extractAndRenderDiagrams(data) {
+            if (!data.steps) return;
+            
+            for (const step of data.steps) {
+                if (step.toolResults) {
+                    for (const tr of step.toolResults) {
+                        const result = tr.payload?.result;
+                        const toolName = tr.payload?.toolName || '';
+                        
+                        // Extract serverless diagram from various field names
+                        const serverlessDiagram = result?.serverlessDiagram || result?.mermaidCode || result?.diagram;
+                        if (serverlessDiagram && toolName.includes('Serverless')) {
+                            renderDiagram('serverlessTab', serverlessDiagram, 'Serverless Architecture', 'cloud');
+                        }
+                        
+                        // Extract microservices diagram from various field names
+                        const microservicesDiagram = result?.microservicesDiagram || result?.mermaidCode || result?.diagram;
+                        if (microservicesDiagram && toolName.includes('Microservices')) {
+                            renderDiagram('microservicesTab', microservicesDiagram, 'Microservices Architecture', 'hub');
+                        }
+                        
+                        // Handle complete architecture tool results
+                        if (result?.serverlessDiagram && !toolName.includes('Serverless')) {
+                            renderDiagram('serverlessTab', result.serverlessDiagram, 'Serverless Architecture', 'cloud');
+                        }
+                        if (result?.microservicesDiagram && !toolName.includes('Microservices')) {
+                            renderDiagram('microservicesTab', result.microservicesDiagram, 'Microservices Architecture', 'hub');
+                        }
+                        
+                        if (result?.comparison) {
+                            renderComparison({
+                                serverless: result.comparison.costAnalysis?.serverless,
+                                microservices: result.comparison.costAnalysis?.microservices,
+                                recommendation: result.recommendation,
+                                reasoning: result.comparison.recommendation?.reasoning
+                            });
+                        }
+                    }
+                }
+            }
+        }
+        
+        function renderComparison(data) {
+            const tab = document.getElementById('comparisonTab');
+            
+            // Handle missing data gracefully
+            const serverless = data.serverless || {};
+            const microservices = data.microservices || {};
+            
+            // Log the data for debugging
+            console.log('Comparison data received:', data);
+            
+            tab.innerHTML = `
+                <div class="gc-comparison-grid">
+                    <div class="gc-arch-card serverless">
+                        <h3>
+                            <span class="material-icons">cloud</span>
+                            Serverless Event-Driven
+                        </h3>
+                        <div class="gc-stat-row">
+                            <span class="gc-stat-label">
+                                <span class="material-icons">payments</span>
+                                Estimated Cost
+                            </span>
+                            <span class="gc-stat-value">${serverless.estimatedCost || 'Varies by usage'}</span>
+                        </div>
+                        <div class="gc-stat-row">
+                            <span class="gc-stat-label">
+                                <span class="material-icons">groups</span>
+                                Team Size
+                            </span>
+                            <span class="gc-stat-value">${serverless.teamSize || serverless.teamRequirements || '2-5 developers'}</span>
+                        </div>
+                        <div class="gc-stat-row">
+                            <span class="gc-stat-label">
+                                <span class="material-icons">schedule</span>
+                                Time to MVP
+                            </span>
+                            <span class="gc-stat-value">${serverless.timeToMvp || '2-4 weeks'}</span>
+                        </div>
+                        <div class="gc-pros">
+                            <h4>Key Advantages</h4>
+                            <ul>
+                                ${(serverless.pros || ['Auto-scaling to zero & peak', 'Pay-per-execution pricing', 'Minimal operations overhead']).slice(0, 4).map(p => `
+                                    <li><span class="material-icons">check_circle</span>${p}</li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                        ${serverless.cons ? `
+                        <div class="gc-pros" style="margin-top: 12px;">
+                            <h4 style="color: var(--gc-red);">Considerations</h4>
+                            <ul>
+                                ${serverless.cons.slice(0, 3).map(c => `
+                                    <li><span class="material-icons" style="color: var(--gc-yellow);">warning</span>${c}</li>
+                                `).join('')}
+                            </ul>
+                        </div>` : ''}
+                    </div>
+                    <div class="gc-arch-card microservices">
+                        <h3>
+                            <span class="material-icons">hub</span>
+                            Microservices on Kubernetes
+                        </h3>
+                        <div class="gc-stat-row">
+                            <span class="gc-stat-label">
+                                <span class="material-icons">payments</span>
+                                Estimated Cost
+                            </span>
+                            <span class="gc-stat-value">${microservices.estimatedCost || 'Varies by cluster size'}</span>
+                        </div>
+                        <div class="gc-stat-row">
+                            <span class="gc-stat-label">
+                                <span class="material-icons">groups</span>
+                                Team Size
+                            </span>
+                            <span class="gc-stat-value">${microservices.teamSize || microservices.teamRequirements || '8-15 developers'}</span>
+                        </div>
+                        <div class="gc-stat-row">
+                            <span class="gc-stat-label">
+                                <span class="material-icons">schedule</span>
+                                Time to MVP
+                            </span>
+                            <span class="gc-stat-value">${microservices.timeToMvp || '2-4 months'}</span>
+                        </div>
+                        <div class="gc-pros">
+                            <h4>Key Advantages</h4>
+                            <ul>
+                                ${(microservices.pros || ['Full technology flexibility', 'Multi-cloud portability', 'Independent scaling per service']).slice(0, 4).map(p => `
+                                    <li><span class="material-icons">check_circle</span>${p}</li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                        ${microservices.cons ? `
+                        <div class="gc-pros" style="margin-top: 12px;">
+                            <h4 style="color: var(--gc-red);">Considerations</h4>
+                            <ul>
+                                ${microservices.cons.slice(0, 3).map(c => `
+                                    <li><span class="material-icons" style="color: var(--gc-yellow);">warning</span>${c}</li>
+                                `).join('')}
+                            </ul>
+                        </div>` : ''}
+                    </div>
+                </div>
+                <div class="gc-recommendation ${(data.recommendation || '').toLowerCase().includes('microservices') ? 'microservices-rec' : 'serverless-rec'}">
+                    <h3>
+                        <span class="material-icons">recommend</span>
+                        Recommendation: ${data.recommendation || 'Analysis pending'}
+                    </h3>
+                    <p>${data.reasoning || 'Run the comparison step to get architecture recommendations based on your scale and requirements.'}</p>
+                </div>
+            `;
+        }
+        
+        async function renderDiagram(tabId, mermaidCode, title, icon) {
+            const tab = document.getElementById(tabId);
+            const coloredCode = addDiagramColors(mermaidCode);
+            const diagramId = 'diagram-' + tabId;
+            
+            try {
+                const id = 'mermaid-' + tabId + '-' + Date.now();
+                const { svg } = await mermaid.render(id, coloredCode);
+                tab.innerHTML = `
+                    <div class="gc-diagram-container">
+                        <div class="gc-diagram-title">
+                            <span class="material-icons" style="color: var(--gc-blue);">${icon}</span>
+                            ${title}
+                        </div>
+                        <div class="gc-diagram-controls">
+                            <button class="gc-zoom-btn" onclick="zoomDiagram('${diagramId}', -0.1)" title="Zoom Out">
+                                <span class="material-icons">remove</span>
+                            </button>
+                            <span class="gc-zoom-level" id="${diagramId}-zoom">100%</span>
+                            <button class="gc-zoom-btn" onclick="zoomDiagram('${diagramId}', 0.1)" title="Zoom In">
+                                <span class="material-icons">add</span>
+                            </button>
+                            <div class="gc-zoom-divider"></div>
+                            <button class="gc-zoom-btn" onclick="resetZoom('${diagramId}')" title="Reset Zoom">
+                                <span class="material-icons">fit_screen</span>
+                            </button>
+                            <button class="gc-zoom-btn" onclick="fitToScreen('${diagramId}')" title="Fit to Screen">
+                                <span class="material-icons">fullscreen</span>
+                            </button>
+                        </div>
+                        <div class="gc-diagram-wrapper">
+                            <div class="gc-diagram-inner" id="${diagramId}" data-zoom="1">${svg}</div>
+                        </div>
+                    </div>
+                    <details class="gc-code-toggle">
+                        <summary>
+                            <span class="material-icons" style="font-size: 18px;">code</span>
+                            View Mermaid Source Code
+                        </summary>
+                        <pre>${mermaidCode}</pre>
+                    </details>
+                `;
+            } catch (e) {
+                tab.innerHTML = `
+                    <div class="gc-diagram-title" style="color: var(--gc-red);">
+                        <span class="material-icons">error</span>
+                        Diagram Render Error
+                    </div>
+                    <p style="color: var(--gc-text-secondary); margin-bottom: 16px;">${e.message}</p>
+                    <div class="gc-code">${mermaidCode}</div>
+                `;
+            }
+        }
+        
+        // Zoom functions
+        function zoomDiagram(diagramId, delta) {
+            const diagram = document.getElementById(diagramId);
+            if (!diagram) return;
+            
+            let currentZoom = parseFloat(diagram.dataset.zoom) || 1;
+            let newZoom = Math.max(0.25, Math.min(3, currentZoom + delta));
+            
+            diagram.dataset.zoom = newZoom;
+            diagram.style.transform = `scale(${newZoom})`;
+            
+            const zoomLabel = document.getElementById(diagramId + '-zoom');
+            if (zoomLabel) {
+                zoomLabel.textContent = Math.round(newZoom * 100) + '%';
+            }
+        }
+        
+        function resetZoom(diagramId) {
+            const diagram = document.getElementById(diagramId);
+            if (!diagram) return;
+            
+            diagram.dataset.zoom = 1;
+            diagram.style.transform = 'scale(1)';
+            
+            const zoomLabel = document.getElementById(diagramId + '-zoom');
+            if (zoomLabel) {
+                zoomLabel.textContent = '100%';
+            }
+        }
+        
+        function fitToScreen(diagramId) {
+            const diagram = document.getElementById(diagramId);
+            const wrapper = diagram?.parentElement;
+            if (!diagram || !wrapper) return;
+            
+            // Reset first to get true dimensions
+            diagram.style.transform = 'scale(1)';
+            
+            const svg = diagram.querySelector('svg');
+            if (!svg) return;
+            
+            const svgWidth = svg.getBoundingClientRect().width;
+            const svgHeight = svg.getBoundingClientRect().height;
+            const wrapperWidth = wrapper.clientWidth - 64; // padding
+            const wrapperHeight = wrapper.clientHeight - 64;
+            
+            const scaleX = wrapperWidth / svgWidth;
+            const scaleY = wrapperHeight / svgHeight;
+            const newZoom = Math.min(scaleX, scaleY, 1.5); // Max 150%
+            
+            diagram.dataset.zoom = newZoom;
+            diagram.style.transform = `scale(${newZoom})`;
+            
+            const zoomLabel = document.getElementById(diagramId + '-zoom');
+            if (zoomLabel) {
+                zoomLabel.textContent = Math.round(newZoom * 100) + '%';
+            }
+        }
+        
+        function addDiagramColors(code) {
+            // Google Cloud color theme for diagrams - DARK TEXT for visibility
+            const colorStyles = `%%{init: {'theme': 'base', 'themeVariables': { 
+    'primaryColor': '#e8f0fe',
+    'primaryTextColor': '#1a73e8',
+    'primaryBorderColor': '#1a73e8',
+    'secondaryColor': '#e6f4ea',
+    'secondaryTextColor': '#1e8e3e',
+    'secondaryBorderColor': '#34a853',
+    'tertiaryColor': '#fef7e0',
+    'tertiaryTextColor': '#f9ab00',
+    'tertiaryBorderColor': '#fbbc04',
+    'lineColor': '#5f6368',
+    'textColor': '#202124',
+    'mainBkg': '#ffffff',
+    'nodeBorder': '#1a73e8',
+    'clusterBkg': '#f8f9fa',
+    'clusterBorder': '#dadce0',
+    'titleColor': '#202124',
+    'edgeLabelBackground': '#ffffff',
+    'nodeTextColor': '#202124'
+}}}%%
+`;
+            return colorStyles + code;
+        }
+    </script>
+</body>
+</html>

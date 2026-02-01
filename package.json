@@ -1,17 +1,26 @@
 {
-  "name": "ai-first-architect",
+  "name": "AI-First-Architecture-System",
   "version": "1.0.0",
+  "description": "An AI-powered system architecture advisor that transforms functional requirements into comprehensive architectural designs with trade-offs and Mermaid.js diagrams",
   "main": "index.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "dev": "mastra dev",
     "build": "mastra build",
-    "start": "mastra start"
+    "start": "mastra start",
+    "mcp:build": "cd src/mcp && npm install && npm run build",
+    "mcp:start": "node src/mcp/architecture-mcp-server.js"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "architecture",
+    "ai",
+    "mastra",
+    "mermaid",
+    "system-design",
+    "mcp"
+  ],
+  "author": "techyvenki",
   "license": "ISC",
-  "description": "",
   "type": "module",
   "engines": {
     "node": ">=22.13.0"
@@ -23,11 +32,13 @@
     "@mastra/loggers": "^1.0.1",
     "@mastra/memory": "^1.0.1",
     "@mastra/observability": "^1.1.0",
+    "ollama-ai-provider-v2": "^3.0.3",
     "zod": "^4.3.6"
   },
   "devDependencies": {
     "@types/node": "^25.1.0",
     "mastra": "^1.1.0",
+    "tsx": "^4.21.0",
     "typescript": "^5.9.3"
   }
 }
